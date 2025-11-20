@@ -20,19 +20,15 @@ void inorderNonRec(struct Node* root) {
     struct Node* stack[100];
     int top = -1;
     struct Node* curr = root;
-
     while (curr != NULL || top != -1) {
-
         // Go to the leftmost node
         while (curr != NULL) {
             stack[++top] = curr;    // push to stack
             curr = curr->left;
         }
-
         // Pop from stack and print
         curr = stack[top--];
         printf("%d ", curr->data);
-
         // Now go to right subtree
         curr = curr->right;
     }

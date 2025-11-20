@@ -25,6 +25,7 @@ struct Node * insertAfterPosition(struct Node * head, int n, int position){
     temp->next=ptr;
     return head;
 }
+
 void display(struct Node * head){
     while(head!=NULL){
         printf("%d",head->data);

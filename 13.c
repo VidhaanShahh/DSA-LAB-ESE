@@ -1,50 +1,102 @@
-#include<stdio.h>
-#include<stdlib.h>
-#include<stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
 
-struct Node{
-    int data;
-    struct Node * next;
+struct Node {
+    int val;
+    struct Node* next;
 };
 
-struct Node* newNode(int x) {
-    struct Node* t = (struct Node*)malloc(sizeof(struct Node));
-    t->data = x;
-    t->next = NULL;
-    return t;
+// Create new node
+struct Node* create(int val) {
+    struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
+    newNode->val = val;
+    newNode->next = NULL;
+    return newNode;
 }
 
-struct Node* delete1(struct Node * head){
-    if(head==NULL || head->next==NULL){
-        return head;
-    }
-    struct Node * temp=head;
-    struct Node * temp1=head->next;
-    while(temp1!=NULL){
-        if(temp1->data==temp->data){
-            temp->next=temp1->next;
-            free(temp1);
-            temp1=temp->next;
-        }
-        else{
-            temp=temp1;
-            temp1=temp->next;
-        }
-    }
+// Insert at end
+struct Node* insertEnd(struct Node* head, int val) {
+    struct Node* newNode = create(val);
+    if (head == NULL) return newNode;
+
+    struct Node* temp = head;
+    while (temp->next != NULL)
+        temp = temp->next;
+
+    temp->next = newNode;
     return head;
 }
-void display(struct Node * head){
-    while(head!=NULL){
-        printf("%d ",head->data);
-        head=head->next;
+
+// Display list
+void display(struct Node* head) {
+    while (head != NULL) {
+        printf("%d", head->val);
+        if (head->next != NULL) printf(" -> ");
+        head = head->next;
+    }
+    printf("\n");
+}
+
+// Partition list around x
+struct Node* partition(struct Node* head, int x) {
+    struct Node *beforeHead = NULL, *beforeTail = NULL;
+    struct Node *afterHead = NULL, *afterTail = NULL;
+
+    struct Node* curr = head;
+
+    while (curr != NULL) {
+        struct Node* nextNode = curr->next;
+        curr->next = NULL; // important: disconnect
+
+        if (curr->val < x) {
+            if (beforeHead == NULL) {
+                beforeHead = beforeTail = curr;
+            } else {
+                beforeTail->next = curr;
+                beforeTail = curr;
+            }
+        } 
+        else if(curr->val > x) {
+            if (afterHead == NULL) {
+                afterHead = afterTail = curr;
+            } else {
+                afterTail->next = curr;
+                afterTail = curr;
+            }
+        }
+
+        curr = nextNode;
+    }
+
+    // Combine lists
+    if (beforeTail != NULL) {
+        beforeTail->next = afterHead;
+        return beforeHead;
+    } else {
+        return afterHead;
     }
 }
-int main(){
-    struct Node* head=newNode(1);
-    head->next=newNode(1);
-    head->next->next=newNode(1);
+
+int main() {
+    struct Node* head = NULL;
+
+    // Example: 1 -> 5 -> 3 -> 2 -> 4 -> 2
+    head = insertEnd(head, 1);
+    head = insertEnd(head, 5);
+    head = insertEnd(head, 3);
+    head = insertEnd(head, 2);
+    head = insertEnd(head, 4);
+    head = insertEnd(head, 2);
+
+    int x = 3;
+
+    printf("Original List: ");
     display(head);
-    delete1(head);
+
+    head = partition(head, x);
+
+    printf("Partitioned List around %d: ", x);
     display(head);
+
     return 0;
 }

@@ -1,51 +1,88 @@
-#include <stdio.h>
-#include <stdlib.h>
+#include<stdio.h>
+#include<stdbool.h>
+#include<stdlib.h>
 
-struct Node {
-    int data;
+struct Node{
+    int val;
     struct Node* next;
 };
 
-// Create node
-struct Node* newNode(int x) {
-    struct Node* t = (struct Node*)malloc(sizeof(struct Node));
-    t->data = x;
-    t->next = NULL;
-    return t;
+struct Node * create(int v){
+    struct Node * ptr = (struct Node *)malloc(sizeof(struct Node));
+    ptr->next = NULL;
+    ptr->val = v;
+    return ptr;
 }
 
-int isPalindrome(struct Node* head) {
-    int arr[1000];  // store values
-    int n = 0;
-
-    // Step 1: copy list into array
-    struct Node* temp = head;
-    while (temp != NULL) {
-        arr[n++] = temp->data;
-        temp = temp->next;
+struct Node* reverse(struct Node * head){
+    struct Node* prev = NULL;
+    struct Node* curr = head;
+    struct Node* n;
+    while(curr != NULL){
+        n = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = n;
     }
-
-    // Step 2: check palindrome
-    int i = 0, j = n - 1;
-    while (i < j) {
-        if (arr[i] != arr[j])
-            return 0;
-        i++;
-        j--;
-    }
-    return 1;
+    return prev;   // New head
 }
 
-int main() {
-    // Example: 1 → 2 → 1
-    struct Node* head = newNode(1);
-    head->next = newNode(2);
-    head->next->next = newNode(1);
+void display(struct Node * head){
+    while(head != NULL){
+        printf("%d ", head->val);
+        head = head->next;
+    }
+}
 
-    if (isPalindrome(head))
-        printf("1 (Palindrome)\n");
-    else
-        printf("0 (Not Palindrome)\n");
+bool isPalindrome(struct Node * head){
+    if(head == NULL || head->next == NULL)
+        return true;
+
+    // Step 1: Find middle using slow & fast pointers
+    struct Node *slow = head, *fast = head;
+
+    while(fast->next != NULL && fast->next->next != NULL){
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+
+    // Step 2: Reverse second half
+    struct Node *second = reverse(slow->next);
+
+    // Step 3: Compare first half and second half
+    struct Node *p1 = head;
+    struct Node *p2 = second;
+
+    while(p2 != NULL){
+        if(p1->val != p2->val)
+            return false;
+        p1 = p1->next;
+        p2 = p2->next;
+    }
+
+    return true;
+}
+
+int main(){
+    struct Node * head = create(1);
+    struct Node * second = create(2);
+    head->next = second;
+    struct Node * third = create(3);
+    second->next = third;
+    struct Node * fourth = create(2);
+    third->next = fourth;
+    struct Node * fifth = create(1);
+    fourth->next = fifth;
+
+    printf("List: ");
+    display(head);
+
+    if(isPalindrome(head)){
+        printf("\nIs Palindrome\n");
+    }
+    else{
+        printf("\nNot palindrome\n");
+    }
 
     return 0;
 }
